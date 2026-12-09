@@ -1,0 +1,23 @@
+meta {
+  name: PATCH invalid JSON
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:text {
+  {bad json
+}
+
+tests {
+  test("status is 400", function () { expect(res.status).to.equal(400); });
+}

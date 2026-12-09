@@ -1,0 +1,33 @@
+meta {
+  name: PATCH valid update
+  type: http
+  seq: 17
+}
+
+patch {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "patched-{{contactEmail}}",
+    "object": "Objet modifie ok",
+    "content": "Contenu modifie assez long"
+  }
+}
+
+tests {
+  test("status is 200", function () { expect(res.status).to.equal(200); });
+  test("fields are updated", function () {
+    expect(res.body.id).to.equal(bru.getVar("contactId"));
+    expect(res.body.email).to.equal("patched-" + bru.getVar("contactEmail"));
+    expect(res.body.object).to.equal("Objet modifie ok");
+    expect(res.body.content).to.equal("Contenu modifie assez long");
+  });
+}

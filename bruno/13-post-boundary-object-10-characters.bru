@@ -1,0 +1,31 @@
+meta {
+  name: POST boundary object 10 characters
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "1234567890",
+    "content": "Un contenu assez long"
+  }
+}
+
+script:pre-request {
+  bru.setVar("uniqueEmail", "bruno-" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "@test.fr");
+}
+
+tests {
+  test("status is 201", function () { expect(res.status).to.equal(201); });
+}

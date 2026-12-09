@@ -1,0 +1,31 @@
+meta {
+  name: PATCH invalid payload
+  type: http
+  seq: 18
+}
+
+patch {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "not-an-email",
+    "object": "court",
+    "content": "Un contenu assez long"
+  }
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("errors are reported", function () {
+    expect(res.body.errors).to.have.property("email");
+    expect(res.body.errors).to.have.property("object");
+  });
+}

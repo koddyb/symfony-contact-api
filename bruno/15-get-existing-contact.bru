@@ -1,0 +1,19 @@
+meta {
+  name: GET existing contact
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () { expect(res.status).to.equal(200); });
+  test("returns the stored contact", function () {
+    expect(res.body.id).to.equal(bru.getVar("contactId"));
+    expect(res.body.email).to.equal(bru.getVar("contactEmail"));
+  });
+}

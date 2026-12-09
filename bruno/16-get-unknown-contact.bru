@@ -1,0 +1,16 @@
+meta {
+  name: GET unknown contact
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/contact/999999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 404", function () { expect(res.status).to.equal(404); });
+  test("has an error message", function () { expect(res.body.error).to.be.a("string"); });
+}

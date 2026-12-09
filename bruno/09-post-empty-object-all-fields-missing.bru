@@ -1,0 +1,28 @@
+meta {
+  name: POST empty object (all fields missing)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("the 3 fields are reported", function () {
+    expect(res.body.errors).to.have.property("email");
+    expect(res.body.errors).to.have.property("object");
+    expect(res.body.errors).to.have.property("content");
+  });
+}

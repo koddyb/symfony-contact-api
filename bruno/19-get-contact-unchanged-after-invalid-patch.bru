@@ -1,0 +1,18 @@
+meta {
+  name: GET contact unchanged after invalid PATCH
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 200", function () { expect(res.status).to.equal(200); });
+  test("still has the values of the valid PATCH", function () {
+    expect(res.body.object).to.equal("Objet modifie ok");
+  });
+}

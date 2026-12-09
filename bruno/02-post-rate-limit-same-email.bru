@@ -1,0 +1,28 @@
+meta {
+  name: POST rate limit same email
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "Un objet valide",
+    "content": "Un contenu assez long"
+  }
+}
+
+tests {
+  test("status is 429", function () { expect(res.status).to.equal(429); });
+  test("has an error message", function () { expect(res.body.error).to.be.a("string"); });
+}

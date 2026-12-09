@@ -1,0 +1,38 @@
+services:
+     app:
+          container_name: app
+          build:
+               context: .
+               dockerfile: Dockerfile
+          environment:
+               APP_SECRET: ${APP_SECRET}
+               DATABASE_URL: mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?serverVersion=8.0&charset=utf8mb4
+          depends_on:
+               mysql:
+                    condition: service_healthy
+          # Create app/.env if missing, install dependencies, create the table, then start Apache
+          command: sh -c "cp -n .env.example .env && composer install --no-interaction && php bin/console doctrine:migrations:migrate --no-interaction && apache2-foreground"
+          volumes:
+               - ./app:/var/www/html
+               - ./logs:/var/log/apache2/
+          ports:
+               - 8080:80
+               - 8000:8000
+     mysql:
+          image: mysql:latest
+          container_name: mysql
+          restart: unless-stopped
+          healthcheck:
+            test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+          environment:
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+          ports:
+            - '3306:3306'
+          volumes:
+            - ./mysql:/var/lib/mysql

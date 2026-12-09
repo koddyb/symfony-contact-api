@@ -1,0 +1,33 @@
+meta {
+  name: POST content too long
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "Un objet valide",
+    "content": "{{longContent}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("uniqueEmail", "bruno-" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "@test.fr");
+  bru.setVar("longContent", "c".repeat(5001));
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("content error reported", function () { expect(res.body.errors.content).to.be.a("string"); });
+}

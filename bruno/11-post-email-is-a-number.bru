@@ -1,0 +1,28 @@
+meta {
+  name: POST email is a number
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": 123,
+    "object": "Un objet valide",
+    "content": "Un contenu assez long"
+  }
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("email error reported", function () { expect(res.body.errors.email).to.be.a("string"); });
+}

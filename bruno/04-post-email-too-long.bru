@@ -1,0 +1,32 @@
+meta {
+  name: POST email too long
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{longEmail}}",
+    "object": "Un objet valide",
+    "content": "Un contenu assez long"
+  }
+}
+
+script:pre-request {
+  bru.setVar("longEmail", "a".repeat(250) + "@test.fr");
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("email error reported", function () { expect(res.body.errors.email).to.be.a("string"); });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: PATCH unknown contact
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/contact/999999999
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "Un objet valide",
+    "content": "Un contenu assez long"
+  }
+}
+
+script:pre-request {
+  bru.setVar("uniqueEmail", "bruno-" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "@test.fr");
+}
+
+tests {
+  test("status is 404", function () { expect(res.status).to.equal(404); });
+  test("has an error message", function () { expect(res.body.error).to.be.a("string"); });
+}

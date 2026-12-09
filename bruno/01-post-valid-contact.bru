@@ -1,0 +1,46 @@
+meta {
+  name: POST valid contact
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "Un objet valide",
+    "content": "Un contenu assez long"
+  }
+}
+
+script:pre-request {
+  bru.setVar("uniqueEmail", "bruno-" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "@test.fr");
+}
+
+vars:post-response {
+  contactId: res.body.id
+  contactEmail: res.body.email
+}
+
+tests {
+  test("status is 201", function () { expect(res.status).to.equal(201); });
+  test("returns every inserted field", function () {
+    expect(res.body.id).to.be.a("number");
+    expect(res.body.email).to.equal(bru.getVar("uniqueEmail"));
+    expect(res.body.object).to.equal("Un objet valide");
+    expect(res.body.content).to.equal("Un contenu assez long");
+  });
+  test("has both dates", function () {
+    expect(res.body.dateOfCreation).to.be.a("string");
+    expect(res.body.dateOfUpdate).to.be.a("string");
+  });
+}

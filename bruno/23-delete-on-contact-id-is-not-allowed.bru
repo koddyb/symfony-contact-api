@@ -1,0 +1,15 @@
+meta {
+  name: DELETE on /contact/{id} is not allowed
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/contact/{{contactId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status is 405", function () { expect(res.status).to.equal(405); });
+}

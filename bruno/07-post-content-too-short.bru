@@ -1,0 +1,32 @@
+meta {
+  name: POST content too short
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/contact
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{uniqueEmail}}",
+    "object": "Un objet valide",
+    "content": "court"
+  }
+}
+
+script:pre-request {
+  bru.setVar("uniqueEmail", "bruno-" + Date.now() + "-" + Math.floor(Math.random() * 100000) + "@test.fr");
+}
+
+tests {
+  test("status is 422", function () { expect(res.status).to.equal(422); });
+  test("content error reported", function () { expect(res.body.errors.content).to.be.a("string"); });
+}
